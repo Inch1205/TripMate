@@ -1,6 +1,7 @@
 import streamlit as st
 from planner_agent import TripPlannerAgent
 from budget_agent import BudgetAgent
+from review_agent import ItineraryReviewAgent
 
 st.set_page_config(page_title="TripMate｜AI 智能旅行规划助手", page_icon="✈️", layout="wide")
 
@@ -53,11 +54,13 @@ if submitted:
         st.write("　 · 　".join(f"**{name}** ¥{amount:,}" for name, amount in budget_plan["categories"].items()))
 
         st.markdown("### 🗺️ AI 每日行程")
-        st.caption("DeepSeek 行程 Agent 会参考预算 Agent 的分类额度安排建议。")
-        with st.spinner("正在联系 DeepSeek，生成专属行程…"):
+        st.caption("规划 Agent 生成初稿后，审查 Agent 会复核预算、节奏与特殊要求。")
+        with st.spinner("规划 Agent 正在生成初稿…"):
             try:
-                itinerary = TripPlannerAgent().plan(request, budget_plan)
+                draft = TripPlannerAgent().plan(request, budget_plan)
+                with st.spinner("审查 Agent 正在检查并优化行程…"):
+                    itinerary = ItineraryReviewAgent().review(request, budget_plan, draft)
                 st.markdown(itinerary)
-                st.caption("AI 建议仅供规划参考；景点开放、票价及交通信息请出行前核实。")
+                st.caption("AI 建议仅供规划参考；景点开放、票价及交通信息请出行前核实。此流程会调用 DeepSeek 两次。")
             except (ValueError, RuntimeError) as error:
                 st.error(str(error))

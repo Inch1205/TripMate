@@ -1,6 +1,6 @@
 # TripMate｜AI 智能旅行规划助手
 
-一个基于 Streamlit 和 DeepSeek 的旅行规划课程项目。当前版本包含 DeepSeek 行程规划 Agent，以及按固定比例估算预算的 Python Agent。
+一个基于 Streamlit 和 DeepSeek 的旅行规划课程项目。当前版本包含 DeepSeek 行程规划 Agent、DeepSeek 行程审查 Agent，以及按固定比例估算预算的 Python Agent。
 
 ## 本地运行
 
@@ -33,5 +33,6 @@ python -m streamlit run app.py
 - `app.py`：Streamlit 网页和 Agent 调度
 - `planner_agent.py`：调用 DeepSeek 生成行程
 - `budget_agent.py`：预算分类和估算
+- `review_agent.py`：复核并优化行程草案
 - `requirements.txt`：Python 依赖
 - `.env.example`：环境变量模板
