@@ -43,6 +43,7 @@ class TripPlannerAgent:
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 json={
                     "model": self.MODEL,
+                    "thinking": {"type": "disabled"},
                     "messages": [
                         {"role": "system", "content": "你是 TripMate 的旅行规划 Agent。请用简体中文回答，结构清晰且信息具体。"},
                         {"role": "user", "content": prompt},
@@ -53,7 +54,24 @@ class TripPlannerAgent:
                 timeout=90,
             )
             response.raise_for_status()
-            return response.json()["choices"][0]["message"]["content"]
+            payload = response.json()
+            choice = payload["choices"][0]
+            content = choice.get("message", {}).get("content")
+            if content is None:
+                content = ""
+            if isinstance(content, str):
+                result = content.strip()
+            else:
+                result = str(content).strip()
+            if not result:
+                finish_reason = choice.get("finish_reason", "未知")
+                usage = payload.get("usage", {})
+                raise RuntimeError(
+                    "DeepSeek 规划 Agent 返回空正文 "
+                    f"(finish_reason={finish_reason}, usage={usage})。"
+                    "已关闭思考模式；请检查模型响应或稍后重试。"
+                )
+            return result
         except requests.Timeout as exc:
             raise RuntimeError("请求 DeepSeek 超时，请稍后重试。") from exc
         except requests.HTTPError as exc:

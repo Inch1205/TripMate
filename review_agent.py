@@ -31,6 +31,7 @@ class ItineraryReviewAgent:
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 json={
                     "model": TripPlannerAgent.MODEL,
+                    "thinking": {"type": "disabled"},
                     "messages": [
                         {"role": "system", "content": "你是严谨的旅行行程审查 Agent。只基于给定需求和初稿进行优化。"},
                         {"role": "user", "content": prompt},
@@ -41,7 +42,24 @@ class ItineraryReviewAgent:
                 timeout=90,
             )
             response.raise_for_status()
-            return response.json()["choices"][0]["message"]["content"]
+            payload = response.json()
+            choice = payload["choices"][0]
+            content = choice.get("message", {}).get("content")
+            if content is None:
+                content = ""
+            if isinstance(content, str):
+                result = content.strip()
+            else:
+                result = str(content).strip()
+            if not result:
+                finish_reason = choice.get("finish_reason", "未知")
+                usage = payload.get("usage", {})
+                raise RuntimeError(
+                    "DeepSeek 审查 Agent 返回空正文 "
+                    f"(finish_reason={finish_reason}, usage={usage})。"
+                    "已关闭思考模式；请检查模型响应或稍后重试。"
+                )
+            return result
         except requests.Timeout as exc:
             raise RuntimeError("行程审查请求超时，请稍后重试。") from exc
         except requests.HTTPError as exc:

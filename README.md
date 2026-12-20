@@ -34,5 +34,6 @@ python -m streamlit run app.py
 - `planner_agent.py`：调用 DeepSeek 生成行程
 - `budget_agent.py`：预算分类和估算
 - `review_agent.py`：复核并优化行程草案
+- `meituan_agent.py`：通过美团旅行助手 CLI 查询机票和酒店价格
 - `requirements.txt`：Python 依赖
 - `.env.example`：环境变量模板
